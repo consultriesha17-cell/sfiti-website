@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SFITI - Society of Future I.T Innovators</title>
+<style>
+* { box-sizing: border-box; font-family: Arial, sans-serif; margin: 0; padding: 0; }
+body { background: #dbeafe; padding: 15px; color: #1e293b; }
+.header {
+background: #1e1b7a; color: white; border-radius: 15px;
+padding: 20px; display: flex; align-items: center; gap: 18px;
+}
+.logo {
+width: 70px; height: 70px; background: white; border-radius: 50%;
+flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+overflow: hidden;
+}
+.logo img { width: 100%; height: 100%; object-fit: cover; }
+.badge {
+background: white; color: #1e1b7a; padding: 3px 12px;
+border-radius: 20px; font-size: 11px; font-weight: 800; display: inline-block;
+}
+.header h1 { font-size: 22px; line-height: 1.2; margin-top: 5px; }
+.header h2 { font-size: 16px; font-weight: 400; margin-top: 2px; opacity: 0.9; }
+.container { display: flex; gap: 15px; margin-top: 15px; align-items: flex-start; }
+.card { background: white; border-radius: 15px; padding: 20px; flex: 1; min-width: 0; }
+.card h2 { font-size: 18px; margin-bottom: 4px; }
+.card h3 { font-size: 16px; margin-bottom: 8px; }
+.card small { color: #64748b; }
+label { font-weight: 700; display: block; margin-top: 13px; margin-bottom: 5px; font-size: 13px; }
+input, select {
+width: 100%; padding: 10px; border-radius: 8px;
+border: 1px solid #d1d5db; background: #f0f7ff; outline: none; font-size: 13px;
+}
+input:focus, select:focus { border-color: #1e1b7a; background: white; }
+.row { display: flex; gap: 10px; }
+.row > div { flex: 1; min-width: 0; }
+.btn-register {
+width: 100%; margin-top: 16px; padding: 12px; border: none;
+border-radius: 8px; background: #1e1b7a; color: white;
+font-size: 14px; font-weight: 800; cursor: pointer;
+}
+.btn-register:hover { background: #2a27a0; }
+.btn-cancel {
+width: 100%; margin-top: 8px; padding: 10px; border: 1px solid #cbd5e1;
+background: white; border-radius: 8px; cursor: pointer; font-weight: 700; display: none;
+}
+.error { color: #ef4444; font-size: 12px; margin-top: 6px; display: none; font-weight: 700; }
+.success { color: #16a34a; font-size: 12px; margin-top: 6px; display: none; font-weight: 700; }
+.stats { display: flex; gap: 10px; margin-top: 12px; }
+.stat-box { flex: 1; min-width: 0; border-radius: 10px; padding: 12px; text-align: center; }
+.stat-box b { font-size: 20px; display: block; color: #1e1b7a; }
+.stat-box span { font-size: 11px; color: #475569; }
+.bg-blue { background: #dbeafe; }
+.bg-yellow { background: #fef9c3; }
+.bg-green { background: #dcfce7; }
+.bg-purple { background: #f3e8ff; }
+.toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.toolbar button { padding: 8px 12px; border-radius: 8px; border: none; cursor: pointer; font-weight: 700; font-size: 12px; }
+.btn-export { background: #16a34a; color: white; }
+.btn-print { background: #0ea5e9; color: white; }
+.btn-clear { background: #ef4444; color: white; }
+.btn-sort { background: #facc15; color: #1e1b7a; }
+.btn-renewal { background: #f97316; color: white; }
+.btn-history { background: #7c3aed; color: white; }
+.summary { background: #fefce8; border-radius: 10px; padding: 12px; margin-top: 14px; }
+.summary p { font-size: 12px; color: #475569; line-height: 1.5; margin-top: 4px; }
+.table-card { background: white; border-radius: 15px; padding: 20px; margin-top: 15px; }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; margin-top: 12px; min-width: 800px; }
+th, td { padding: 10px; text-align: left; border-bottom: 1px solid #e5e7eb; font-size: 13px; }
+th { background: #f8fafc; }
+.badge-status { padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 800; }
+.s-Active { background: #dcfce7; color: #166534; }
+.s-Inactive { background: #fee2e2; color: #991b1b; }
+.s-Renewal { background: #fef9c3; color: #854d0e; }
+.btn-view { background: #1e1b7a; color: white; border: none; padding: 5px 10px; border-radius: 6px; cursor: pointer; font-size: 11px; font-weight: 700; }
+.btn-edit { background: #facc15; border: none; padding: 5px 10px; border-radius: 6px; cursor: pointer; font-size: 11px; font-weight: 700; }
+.btn-del { background: #ef4444; color: white; border: none; padding: 5px 10px; border-radius: 6px; cursor: pointer; font-size: 11px; font-weight: 700; }
+.btn-toggle { background: #64748b; color: white; border: none; padding: 5px 10px; border-radius: 6px; cursor: pointer; font-size: 11px; font-weight: 700; }
+.empty { text-align: center; padding: 20px; color: #94a3b8; font-size: 13px; }
+.footer { text-align: center; font-size: 11px; color: #64748b; margin: 15px 0 5px; }
+.modal {
+display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+align-items: center; justify-content: center; z-index: 99; padding: 15px;
+}
+.modal-box { background: white; border-radius: 15px; padding: 22px; width: 100%; max-width: 440px; }
+.modal-box h3 { margin-bottom: 12px; }
+.modal-box p { font-size: 14px; margin: 8px 0; }
+.modal-box button {
+margin-top: 15px; width: 100%; padding: 11px; border: none;
+border-radius: 10px; background: #1e1b7a; color: white; font-weight: 800; cursor: pointer;
+}
+@media (max-width: 800px) {
+.container { flex-direction: column; }
+.header { flex-direction: column; text-align: center; }
+}
+</style>
+</head>
+<body>
+<div class="header">
+<div class="logo"><img src="sfiti-logo.jpg" alt="SFITI Logo"></div>
+<div>
+<span class="badge">SFITI</span>
+<h1>Society of Future I.T Innovators - PSU LC</h1>
+<h2>Student Organization Membership System</h2>
+</div>
+</div>
+<div class="container">
+<div class="card">
+<h2 id="formTitle">Register Member</h2>
+<small>Fill in the details below to add a new member.</small>
+<label>Full Name *</label>
+<input type="text" id="fullName" placeholder="e.g. Juan D. Gomez">
+<label>Student ID *</label>
+<input type="text" id="studentID" placeholder="e.g. 23-LN-0001">
+<label>Role</label>
+<select id="role">
+<option>President</option>
+<option>Vice President - Internal</option>
+<option>Assistant Finance Officer</option>
+<option>Auditor</option>
+<option>Assistant Auditor</option>
+<option>Assistant Director (Photography)</option>
+<option>Assistant Director (Cinematography)</option>
+<option>Assistant Director (Learning and Development)</option>
+<option>1st Year Coordinator</option>
+<option>2nd Year Coordinator</option>
+<option>3rd Year Coordinator</option>
+<option>4th Year Coordinator</option>
+<option>Member</option>
+</select>
+<label>Year</label>
+<select id="year">
+<option>1st Year</option>
+<option>2nd Year</option>
+<option>3rd Year</option>
+<option>4th Year</option>
+</select>
+<label>Joining Date</label>
+<input type="date" id="dateJoined">
+<p id="dupError" class="error">Student ID already exists! Please use a different ID.</p>
+<p id="successMsg" class="success">Member saved successfully!</p>
+<button class="btn-register" id="saveBtn" onclick="registerMember()">Register</button>
+<button class="btn-cancel" id="cancelBtn" onclick="cancelEdit()">Cancel Edit</button>
+<p style="font-size:11px;color:#64748b;margin-top:10px;">New members will be set to Active by default. Duplicate Student ID is not allowed.</p>
+</div>
+<div class="card">
+<h3>Dashboard</h3>
+<small>Overview of all members</small>
+<div class="stats">
+<div class="stat-box bg-blue"><b id="totalCount">0</b><span>Total Members</span></div>
+<div class="stat-box bg-green"><b id="countActive">0</b><span>Active</span></div>
+<div class="stat-box bg-purple"><b id="countInactive">0</b><span>Inactive</span></div>
+<div class="stat-box bg-yellow"><b id="countRenewal">0</b><span>Renewal Needed</span></div>
+</div>
+<h3 style="margin-top:18px;">Search & Filter</h3>
+<label>Search</label>
+<input type="text" id="searchBox" placeholder="Search name or Student ID..." onkeyup="displayMembers()">
+<label>Filter by Status</label>
+<select id="filterStatus" onchange="displayMembers()">
+<option value="All">All Status</option>
+<option>Active</option>
+<option>Inactive</option>
+<option>Renewal Needed</option>
+</select>
+<div class="row">
+<div>
+<label>Filter by Role</label>
+<select id="filterRole" onchange="displayMembers()">
+<option value="All">All Roles</option>
+<option>President</option>
+<option>Vice President - Internal</option>
+<option>Assistant Finance Officer</option>
+<option>Auditor</option>
+<option>Assistant Auditor</option>
+<option>Assistant Director (Photography)</option>
+<option>Assistant Director (Cinematography)</option>
+<option>Assistant Director (Learning and Development)</option>
+<option>1st Year Coordinator</option>
+<option>2nd Year Coordinator</option>
+<option>3rd Year Coordinator</option>
+<option>4th Year Coordinator</option>
+<option>Member</option>
+</select>
+</div>
+<div>
+<label>Filter by Year</label>
+<select id="filterYear" onchange="displayMembers()">
+<option value="All">All Years</option>
+<option>1st Year</option>
+<option>2nd Year</option>
+<option>3rd Year</option>
+<option>4th Year</option>
+</select>
+</div>
+</div>
+<label>Sort By</label>
+<select id="sortBy" onchange="displayMembers()">
+<option value="NameAZ">Name (A-Z)</option>
+<option value="NameZA">Name (Z-A)</option>
+<option value="Newest">Newest First</option>
+<option value="Oldest">Oldest First</option>
+</select>
+<div class="toolbar">
+<button class="btn-export" onclick="exportCSV()">Export CSV</button>
+<button class="btn-print" onclick="window.print()">Print List</button>
+<button class="btn-sort" onclick="resetFilters()">Reset Filter</button>
+<button class="btn-clear" onclick="clearAll()">Clear All</button>
+<button class="btn-renewal" onclick="showRenewal()">Show Renewal Reminders</button>
+<button class="btn-history" onclick="viewHistory()">View All History</button>
+</div>
+<div class="summary">
+<h4>Membership Trends / Summary</h4>
+<p id="summaryText">By Year: 1st Year=0, 2nd Year=0, 3rd Year=0, 4th Year=0. Active rate: 0%. Most members are from 1st Year.</p>
+</div>
+</div>
+</div>
+<div class="table-card">
+<div style="display:flex;justify-content:space-between;align-items:center;">
+<h3>Member List</h3>
+<small id="showingText">Showing 0 members</small>
+</div>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Full Name</th>
+<th>Student ID</th>
+<th>Role</th>
+<th>Year</th>
+<th>Joining Date</th>
+<th>Status</th>
+<th>Actions</th>
+</tr>
+</thead>
+<tbody id="memberTable"></tbody>
+</table>
+</div>
+<div id="emptyMsg" class="empty">No members yet. Register your first member above!</div>
+</div>
+<p class="footer">SFITI - Society of Future I.T Innovators | PSU Lingayen Campus | Student Organization Membership System</p>
+<div class="modal" id="viewModal">
+<div class="modal-box">
+<h3>Member Details</h3>
+<div id="viewContent"></div>
+<button onclick="closeModal()">Close</button>
+</div>
+</div>
+<div class="modal" id="historyModal">
+<div class="modal-box">
+<h3>All History</h3>
+<div id="historyContent"></div>
+<button onclick="closeHistory()">Close</button>
+</div>
+</div>
+<script>
+let members = JSON.parse(localStorage.getItem("sffiti_members")) || [];
+let editIndex = -1;
+let showOnlyRenewal = false;
+document.getElementById("dateJoined").valueAsDate = new Date();
+function save() {
+localStorage.setItem("sffiti_members", JSON.stringify(members));
+}
+function getStatus(m) {
+if (m.status === "Inactive") return "Inactive";
+if (!m.joiningDate) return "Active";
+let join = new Date(m.joiningDate);
+let now = new Date();
+let diffDays = (now - join) / (1000 * 60 * 60 * 24);
+if (diffDays > 365) return "Renewal Needed";
+return "Active";
+}
+function registerMember() {
+let name = document.getElementById("fullName").value.trim();
+let id = document.getElementById("studentID").value.trim();
+let role = document.getElementById("role").value;
+let year = document.getElementById("year").value;
+let dateJoined = document.getElementById("dateJoined").value;
+let error = document.getElementById("dupError");
+let success = document.getElementById("successMsg");
+if (name === "" || id === "") {
+alert("Please fill in Full Name and Student ID.");
+return;
+}
+let duplicate = members.find((m, idx) => m.studentID.toLowerCase() === id.toLowerCase() && idx !== editIndex);
+if (duplicate) {
+error.style.display = "block";
+success.style.display = "none";
+alert("Student ID already exists! Please use a different ID.");
+return;
+}
+error.style.display = "none";
+if (editIndex === -1) {
+members.push({ name, studentID: id, role, year, dateJoined, status: "Active", createdAt: Date.now() });
+success.innerText = "Member registered successfully!";
+} else {
+members[editIndex] = { ...members[editIndex], name, studentID: id, role, year, dateJoined };
+success.innerText = "Member updated successfully!";
+cancelEdit();
+}
+success.style.display = "block";
+setTimeout(() => success.style.display = "none", 2500);
+save();
+displayMembers();
+clearForm();
+}
+function clearForm() {
+document.getElementById("fullName").value = "";
+document.getElementById("studentID").value = "";
+document.getElementById("dateJoined").valueAsDate = new Date();
+}
+function editMember(index) {
+let m = members[index];
+editIndex = index;
+document.getElementById("fullName").value = m.name;
+document.getElementById("studentID").value = m.studentID;
+document.getElementById("role").value = m.role;
+document.getElementById("year").value = m.year || "1st Year";
+document.getElementById("dateJoined").value = m.dateJoined || "";
+document.getElementById("formTitle").innerText = "Edit Member";
+document.getElementById("saveBtn").innerText = "Update Member";
+document.getElementById("cancelBtn").style.display = "block";
+window.scrollTo({ top: 0, behavior: "smooth" });
+}
+function cancelEdit() {
+editIndex = -1;
+document.getElementById("formTitle").innerText = "Register Member";
+document.getElementById("saveBtn").innerText = "Register";
+document.getElementById("cancelBtn").style.display = "none";
+clearForm();
+}
+function viewMember(index) {
+let m = members[index];
+document.getElementById("viewContent").innerHTML = `
+<p><b>Name:</b> ${m.name}</p>
+<p><b>Student ID:</b> ${m.studentID}</p>
+<p><b>Role:</b> ${m.role}</p>
+<p><b>Year:</b> ${m.year || "-"}</p>
+<p><b>Joining Date:</b> ${m.dateJoined || "-"}</p>
+<p><b>Status:</b> ${getStatus(m)}</p>
+`;
+document.getElementById("viewModal").style.display = "flex";
+}
+function closeModal() {
+document.getElementById("viewModal").style.display = "none";
+}
+function deleteMember(index) {
+if (confirm("Are you sure you want to delete " + members[index].name + "?")) {
+members.splice(index, 1);
+save();
+displayMembers();
+}
+}
+function toggleStatus(index) {
+if (members[index].status === "Inactive") {
+members[index].status = "Active";
+} else {
+members[index].status = "Inactive";
+}
+save();
+displayMembers();
+}
+function showRenewal() {
+showOnlyRenewal = !showOnlyRenewal;
+displayMembers();
+if (showOnlyRenewal) {
+let count = members.filter(m => getStatus(m) === "Renewal Needed").length;
+alert(count + " member(s) need renewal (joined more than 1 year ago).");
+}
+}
+function viewHistory() {
+let html = "";
+if (members.length === 0) html = "<p>No history yet.</p>";
+members.forEach(m => {
+html += `<p>${m.name} (${m.studentID}) - ${m.role} - Joined ${m.dateJoined || "-"} - ${getStatus(m)}</p>`;
+});
+document.getElementById("historyContent").innerHTML = html;
+document.getElementById("historyModal").style.display = "flex";
+}
+function closeHistory() {
+document.getElementById("historyModal").style.display = "none";
+}
+function clearAll() {
+if (members.length === 0) {
+alert("No members to clear.");
+return;
+}
+if (confirm("Delete ALL members? This cannot be undone!")) {
+members = [];
+save();
+displayMembers();
+}
+}
+function resetFilters() {
+document.getElementById("searchBox").value = "";
+document.getElementById("filterStatus").value = "All";
+document.getElementById("filterRole").value = "All";
+document.getElementById("filterYear").value = "All";
+document.getElementById("sortBy").value = "NameAZ";
+showOnlyRenewal = false;
+displayMembers();
+}
+function displayMembers() {
+let search = document.getElementById("searchBox").value.toLowerCase();
+let filterStatus = document.getElementById("filterStatus").value;
+let filterRole = document.getElementById("filterRole").value;
+let filterYear = document.getElementById("filterYear").value;
+let sortBy = document.getElementById("sortBy").value;
+let tbody = document.getElementById("memberTable");
+tbody.innerHTML = "";
+let total = members.length;
+let active = members.filter(m => getStatus(m) === "Active").length;
+let inactive = members.filter(m => getStatus(m) === "Inactive").length;
+let renewal = members.filter(m => getStatus(m) === "Renewal Needed").length;
+document.getElementById("totalCount").innerText = total;
+document.getElementById("countActive").innerText = active;
+document.getElementById("countInactive").innerText = inactive;
+document.getElementById("countRenewal").innerText = renewal;
+let y1 = members.filter(m => m.year === "1st Year").length;
+let y2 = members.filter(m => m.year === "2nd Year").length;
+let y3 = members.filter(m => m.year === "3rd Year").length;
+let y4 = members.filter(m => m.year === "4th Year").length;
+let rate = total === 0 ? 0 : Math.round((active / total) * 100);
+let most = "1st Year";
+if (y2 > y1 && y2 >= y3 && y2 >= y4) most = "2nd Year";
+if (y3 > y1 && y3 >= y2 && y3 >= y4) most = "3rd Year";
+if (y4 > y1 && y4 >= y2 && y4 >= y3) most = "4th Year";
+document.getElementById("summaryText").innerText = "By Year: 1st Year=" + y1 + ", 2nd Year=" + y2 + ", 3rd Year=" + y3 + ", 4th Year=" + y4 + ". Active rate: " + rate + "%. Most members are from " + most + ".";
+let filtered = members.filter(m => {
+let matchSearch = m.name.toLowerCase().includes(search) || m.studentID.toLowerCase().includes(search);
+let matchStatus = filterStatus === "All" || getStatus(m) === filterStatus;
+let matchRole = filterRole === "All" || m.role === filterRole;
+let matchYear = filterYear === "All" || m.year === filterYear;
+let matchRenewal = !showOnlyRenewal || getStatus(m) === "Renewal Needed";
+return matchSearch && matchStatus && matchRole && matchYear && matchRenewal;
+});
+if (sortBy === "NameAZ") { filtered.sort((a, b) => a.name.localeCompare(b.name)); }
+if (sortBy === "NameZA") { filtered.sort((a, b) => b.name.localeCompare(a.name)); }
+if (sortBy === "Newest") { filtered.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)); }
+if (sortBy === "Oldest") { filtered.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0)); }
+document.getElementById("showingText").innerText = "Showing " + filtered.length + " of " + members.length + " members";
+document.getElementById("emptyMsg").style.display = filtered.length === 0 ? "block" : "none";
+filtered.forEach((m) => {
+let realIndex = members.indexOf(m);
+let st = getStatus(m);
+let cls = st === "Active" ? "s-Active" : st === "Inactive" ? "s-Inactive" : "s-Renewal";
+tbody.innerHTML += `
+<tr>
+<td><b>${m.name}</b></td>
+<td>${m.studentID}</td>
+<td>${m.role}</td>
+<td>${m.year || "-"}</td>
+<td>${m.dateJoined || "-"}</td>
+<td><span class="badge-status ${cls}">${st}</span></td>
+<td>
+<button class="btn-view" onclick="viewMember(${realIndex})">View</button>
+<button class="btn-edit" onclick="editMember(${realIndex})">Edit</button>
+<button class="btn-toggle" onclick="toggleStatus(${realIndex})">Active / Inactive</button>
+<button class="btn-del" onclick="deleteMember(${realIndex})">Delete</button>
+</td>
+</tr>
+`;
+});
+}
+function exportCSV() {
+if (members.length === 0) {
+alert("No members to export.");
+return;
+}
+let csv = "Full Name,Student ID,Role,Year,Joining Date,Status\n";
+members.forEach(m => {
+csv += `"${m.name}","${m.studentID}","${m.role}","${m.year || ""}","${m.dateJoined || ""}","${getStatus(m)}"\n`;
+});
+let blob = new Blob([csv], { type: "text/csv" });
+let a = document.createElement("a");
+a.href = URL.createObjectURL(blob);
+a.download = "SFITI_Members.csv";
+a.click();
+alert("Exported successfully!");
+}
+displayMembers();
+</script>
+</body>
+</html>
